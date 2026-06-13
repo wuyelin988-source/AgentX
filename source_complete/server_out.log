@@ -1,0 +1,4 @@
+04:44:00 [[32mINFO    [0m] Agent X starting on port 18721
+INFO:     127.0.0.1:61076 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61076 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61094 - "GET /openapi.json HTTP/1.1" 200 OK

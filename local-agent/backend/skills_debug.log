@@ -1,0 +1,6 @@
+list_skills called
+file_skills: 10, about to import agent_loop
+agent_loop imported OK
+AgentLoop created, tools: 5
+returning builtin_tools: 5
+

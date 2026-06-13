@@ -1,0 +1,575 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Agent X — UI matching WPS LingXi layout structure
+   ============================================================ */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --primary: 237 83% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 95%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 95%;
+    --muted-foreground: 0 0% 44%;
+    --accent: 237 83% 65%;
+    --accent-foreground: 237 70% 35%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 93%;
+    --input: 240 8% 93%;
+    --ring: 237 83% 65%;
+    --radius: 0.5rem;
+    /* Sidebar */
+    --sidebar-bg: 240 9% 98%;
+    --sidebar-hover: 240 7% 95%;
+    --sidebar-active: 240 7% 95%;
+    --sidebar-active-text: 240 10% 12%;
+    /* Scrollbar */
+    --scrollbar-thumb: rgba(0,0,0,0.08);
+    --scrollbar-track: transparent;
+  }
+
+  .dark {
+    --background: 240 6% 10%;
+    --foreground: 0 0% 96%;
+    --card: 228 12% 13%;
+    --card-foreground: 0 0% 96%;
+    --primary: 237 83% 65%;
+    --primary-foreground: 228 12% 10%;
+    --secondary: 228 10% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 228 10% 18%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 237 83% 65%;
+    --accent-foreground: 237 90% 78%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 10% 22%;
+    --input: 228 10% 22%;
+    --ring: 237 83% 65%;
+    --sidebar-bg: 228 12% 11%;
+    --sidebar-hover: 228 10% 16%;
+    --sidebar-active: 240 6% 18%;
+    --sidebar-active-text: 0 0% 96%;
+    --scrollbar-thumb: rgba(255,255,255,0.12);
+    --scrollbar-track: transparent;
+  }
+}
+
+@layer base {
+  * { @apply border-border; box-sizing: border-box; }
+  html, body, #root {
+    @apply h-full m-0 p-0 overflow-hidden;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Scrollbar — see enhancements below */
+
+/* Drag region for window */
+.drag-region { -webkit-app-region: drag; app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; app-region: no-drag; }
+
+/* Dark mode transition — smooth color change when toggling theme */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+html *,
+html *::before,
+html *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Animations */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in-scale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+@keyframes scroll-hint {
+  0%, 100% { opacity: 0.4; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+.animate-fade-in { animation: fade-in 0.25s ease-out both; }
+.animate-fade-in-scale { animation: fade-in-scale 0.2s ease-out both; }
+.animate-fade-in-up { animation: fade-in-up 0.35s ease-out both; }
+.animate-blink { animation: blink 1s steps(1) infinite; }
+.animate-slide-up { animation: slide-up 0.2s ease-out both; }
+.animate-scroll-hint { animation: scroll-hint 2s ease-in-out infinite; }
+
+/* Staggered card entrance — each child delays sequentially */
+.lx-stagger-enter > * {
+  opacity: 0;
+  animation: fade-in-up 0.35s ease-out forwards;
+}
+.lx-stagger-enter > *:nth-child(1) { animation-delay: 0ms; }
+.lx-stagger-enter > *:nth-child(2) { animation-delay: 50ms; }
+.lx-stagger-enter > *:nth-child(3) { animation-delay: 100ms; }
+.lx-stagger-enter > *:nth-child(4) { animation-delay: 150ms; }
+.lx-stagger-enter > *:nth-child(5) { animation-delay: 200ms; }
+.lx-stagger-enter > *:nth-child(6) { animation-delay: 250ms; }
+
+/* Pulse dots for thinking indicator */
+.lx-pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite both;
+}
+.lx-pulse-dot:nth-child(1) { animation-delay: 0s; }
+.lx-pulse-dot:nth-child(2) { animation-delay: 0.16s; }
+.lx-pulse-dot:nth-child(3) { animation-delay: 0.32s; }
+
+/* ============================================================
+   Message Bubbles — LingXi style
+   AI: white card, subtle border, small shadow, rounded corners
+   User: light gray-blue background, rounded corners
+   ============================================================ */
+.lx-ai-bubble {
+  background: #ffffff;
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 12px 16px;
+}
+.dark .lx-ai-bubble {
+  background: hsl(var(--card));
+  border-color: rgba(255,255,255,0.06);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.lx-user-bubble {
+  background: #f3f3f5;
+  color: #1f1f1f;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+}
+.dark .lx-user-bubble {
+  background: rgba(255,255,255,0.06);
+  color: hsl(var(--card-foreground));
+}
+
+/* User avatar (circle, gray) */
+.lx-avatar-user {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #e8eaed;
+  display: flex; align-items: center; justify-content: center;
+  color: #666; flex-shrink: 0;
+}
+.dark .lx-avatar-user {
+  background: rgba(255,255,255,0.1);
+  color: #aaa;
+}
+
+/* ============================================================
+   Input Box — LingXi style
+   Large rounded rectangle, light border, gray placeholder
+   ============================================================ */
+.lx-input-box {
+  background: #ffffff;
+  border: 1px solid #ececef;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lx-input-box:focus-within {
+  border-color: rgba(93,99,240,0.35);
+  box-shadow: 0 10px 36px rgba(0,0,0,0.08);
+}
+.dark .lx-input-box {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+/* Send button — see enhancements below */
+
+/* ============================================================
+   Prose — AI message content
+   ============================================================ */
+.lx-prose { font-size: 13.5px; line-height: 1.7; word-break: break-word; }
+.lx-prose p { margin-bottom: 8px; }
+.lx-prose p:last-child { margin-bottom: 0; }
+.lx-prose code {
+  padding: 1.5px 5px;
+  background: hsl(var(--muted));
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  color: hsl(var(--accent-foreground));
+}
+.lx-prose pre { margin: 10px 0; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: hsl(var(--muted)); }
+.lx-prose table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+.lx-prose th, .lx-prose td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; }
+.lx-prose th { background: hsl(var(--muted)); font-weight: 600; }
+.lx-prose blockquote { border-left: 3px solid hsl(var(--primary)); padding-left: 12px; margin: 8px 0; color: hsl(var(--muted-foreground)); }
+.lx-prose ul, .lx-prose ol { padding-left: 20px; margin: 6px 0; }
+.lx-prose li { margin-bottom: 3px; }
+.lx-prose h1, .lx-prose h2, .lx-prose h3 { font-weight: 600; margin: 14px 0 6px; }
+.lx-prose h1 { font-size: 18px; }
+.lx-prose h2 { font-size: 16px; }
+.lx-prose h3 { font-size: 14px; }
+.lx-prose a { color: hsl(var(--primary)); text-decoration: none; }
+.lx-prose a:hover { text-decoration: underline; }
+.lx-prose hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.lx-prose img { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+
+/* ============================================================
+   Sidebar — LingXi structure
+   ============================================================ */
+.lx-conv-item { transition: background 0.15s ease; border-radius: 8px; cursor: pointer; }
+.lx-conv-item:hover { background: hsl(var(--sidebar-hover)); }
+.lx-conv-item.active { background: hsl(var(--sidebar-active)); }
+
+.lx-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 8px;
+  font-size: 13px; color: hsl(var(--muted-foreground));
+  transition: all 0.15s ease; cursor: pointer;
+}
+.lx-nav-item:hover {
+  background: hsl(var(--sidebar-hover));
+  color: hsl(var(--foreground));
+}
+
+/* ============================================================
+   Feature Cards — LingXi style with left color stripe
+   ============================================================ */
+.lx-feature-card {
+  border-radius: 14px; padding: 16px;
+  background: #ffffff; border: 1px solid #ececef;
+  border-left: 3px solid transparent;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: all 0.15s ease; cursor: pointer;
+  text-align: left;
+}
+.lx-feature-card:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   Dialog — LingXi style
+   ============================================================ */
+.lx-dialog-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.lx-dialog {
+  position: relative; background: #ffffff;
+  border: 1px solid #ececef; border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  width: 640px; max-height: 80vh;
+  overflow: hidden; display: flex; flex-direction: column; z-index: 10;
+}
+
+/* Mode dot */
+.lx-mode-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* Panel Resize */
+[data-panel-group-direction="horizontal"] > [data-resize-handle-active] {
+  background: hsl(var(--primary)) !important;
+  opacity: 0.6;
+}
+
+
+/* Task Panel — LingXi style: rounded card drawer */
+.lx-task-panel {
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.lx-task-drawer {
+  box-shadow: -4px 0 20px rgba(0,0,0,0.06);
+}
+
+/* Toast notification */
+.lx-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 9999;
+  background: #1f1f1f; color: #fff;
+  padding: 10px 20px; border-radius: 12px;
+  font-size: 13px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  animation: slide-up 0.25s ease-out;
+  display: flex; align-items: center; gap: 8px;
+}
+.dark .lx-toast {
+  background: #2a2a2a;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* Scroll-to-bottom button */
+.lx-scroll-bottom-btn {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 20;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #ffffff; border: 1px solid #ececef;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  display: flex; align-items: center; justify-content: center;
+  color: #8a8a8a;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  animation: slide-up 0.2s ease-out;
+}
+.lx-scroll-bottom-btn:hover {
+  background: #f3f3f5;
+  color: #535353;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+.dark .lx-scroll-bottom-btn {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+.dark .lx-scroll-bottom-btn:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+}
+
+/* Copy button on message bubble */
+.lx-copy-btn {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.lx-ai-bubble:hover .lx-copy-btn,
+.lx-user-bubble:hover .lx-copy-btn {
+  opacity: 1;
+}
+
+/* History collapse animation */
+.lx-history-collapse {
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+}
+.lx-history-collapse.open {
+  max-height: calc(100vh - 300px);
+  opacity: 1;
+}
+.lx-history-collapse.closed {
+  max-height: 0;
+  opacity: 0;
+}
+
+
+
+/* Input box textarea placeholder animation */
+.lx-input-box textarea::placeholder {
+  transition: opacity 0.2s ease;
+}
+.lx-input-box textarea:focus::placeholder {
+  opacity: 0.5;
+}
+
+
+
+
+/* ============================================================
+   LingXi-level Interaction Enhancements
+   ============================================================ */
+
+/* 1. Message entrance animation — staggered, smooth spring */
+@keyframes msg-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-msg-in {
+  animation: msg-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 2. Streaming text cursor — smooth blink with glow */
+@keyframes cursor-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 4px rgba(93, 99, 240, 0.6); }
+  50% { opacity: 0.2; box-shadow: 0 0 1px rgba(93, 99, 240, 0.2); }
+}
+.lx-streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: #5d63f0;
+  border-radius: 1px;
+  animation: cursor-glow 1.2s ease-in-out infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+
+/* 3. Tool step expand/collapse — smooth height transition */
+@keyframes step-expand {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 600px; }
+}
+@keyframes step-collapse {
+  from { opacity: 1; max-height: 600px; }
+  to { opacity: 0; max-height: 0; }
+}
+.lx-step-enter {
+  animation: step-expand 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lx-step-new {
+  animation: msg-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 4. Artifact card entrance */
+@keyframes artifact-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lx-artifact-enter {
+  animation: artifact-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lx-artifact-enter:nth-child(1) { animation-delay: 0ms; }
+.lx-artifact-enter:nth-child(2) { animation-delay: 60ms; }
+.lx-artifact-enter:nth-child(3) { animation-delay: 120ms; }
+.lx-artifact-enter:nth-child(4) { animation-delay: 180ms; }
+
+/* 5. Copy success feedback — green pulse */
+@keyframes copy-success {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.lx-copy-success {
+  animation: copy-success 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 6. Button press effect — subtle scale down */
+.lx-press {
+  transition: transform 0.1s ease;
+}
+.lx-press:active {
+  transform: scale(0.96);
+}
+
+/* 7. Toast notification — slide up + fade */
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -10px); }
+}
+.lx-toast-enter { animation: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lx-toast-exit { animation: toast-out 0.2s ease-in both; }
+
+/* 8. Thinking dots — refined wave animation */
+@keyframes thinking-wave {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.3; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+.lx-thinking-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5d63f0;
+  margin: 0 2px;
+  animation: thinking-wave 1.4s ease-in-out infinite;
+}
+.lx-thinking-dot:nth-child(1) { animation-delay: 0s; }
+.lx-thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+.lx-thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* 9. Send button — active state glow */
+.lx-send-btn {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lx-send-btn:not(:disabled):hover {
+  background: #5d63f0;
+  color: white;
+  box-shadow: 0 2px 12px rgba(93, 99, 240, 0.35);
+  transform: scale(1.05);
+}
+.lx-send-btn:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* 10. Feature card hover — refined lift with glow */
+.lx-feature-card {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lx-feature-card:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+  border-color: rgba(93, 99, 240, 0.15);
+}
+
+/* 11. Task panel drawer — smooth slide-in from right */
+@keyframes drawer-slide {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.lx-task-drawer {
+  animation: drawer-slide 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 12. Code block — refined entrance */
+@keyframes code-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lx-code-enter {
+  animation: code-reveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 13. Scrollbar — thinner, smoother hover */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.06); border-radius: 10px; transition: background 0.2s; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.12); }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+/* 14. Selection highlight */
+::selection {
+  background: rgba(93, 99, 240, 0.2);
+  color: inherit;
+}
+
+/* 15. Focus visible ring */
+*:focus-visible {
+  outline: 2px solid rgba(93, 99, 240, 0.4);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

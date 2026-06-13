@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import {
+  Loader2, CheckCircle2, XCircle, Circle,
+  ChevronDown, ChevronRight, Clock,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { ArtifactList } from './ArtifactList'
+
+interface StepListProps {
+  steps: TaskStep[]
+}
+
+const STEP_TYPE_LABELS: Record<string, string> = {
+  thinking: '思考中',
+  search: '搜索信息',
+  code_exec: '执行代码',
+  file_create: '创建文件',
+  file_read: '读取文件',
+  model_call: '模型推理',
+  tool_call: '调用工具',
+  response: '生成回复',
+  error: '执行出错',
+  warning: '警告',
+}
+
+function StepItem({ step, isLast }: { step: TaskStep; isLast?: boolean }) {
+  const [expanded, setExpanded] = useState(false)
+  const isRunning = step.status === 'running'
+  const isCompleted = step.status === 'completed'
+  const isFailed = step.status === 'failed'
+  const isPending = step.status === 'pending'
+
+  const label = STEP_TYPE_LABELS[step.type] || step.type
+  const hasDetail = (step.content || step.detail || step.error) && step.content !== step.title
+  const hasArtifacts = step.artifacts && step.artifacts.length > 0
+  const duration = step.duration ? `${(step.duration / 1000).toFixed(1)}s` : null
+
+  return (
+    <div className={cn(
+      'relative transition-all duration-500 ease-out',
+      isRunning && 'animate-step-appear',
+    )}>
+      {/* 连接线 */}
+      {!isLast && (
+        <div className="absolute left-[15px] top-8 bottom-0 w-px bg-gray-200 dark:bg-gray-700" />
+      )}
+
+      <div className={cn(
+        'group rounded-xl border transition-all duration-300 ml-0',
+        isRunning && 'border-orange-200 dark:border-orange-800/50 bg-orange-50/50 dark:bg-orange-950/20 shadow-sm shadow-orange-100 dark:shadow-orange-950/30',
+        isCompleted && 'border-green-100 dark:border-green-900/30 bg-green-50/20 dark:bg-green-950/10',
+        isFailed && 'border-red-200 dark:border-red-900/30 bg-red-50/20 dark:bg-red-950/10',
+        isPending && 'border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-900/20',
+      )}>
+        {/* 主行 */}
+        <div
+          className="flex items-start gap-3 px-3 py-2.5 cursor-pointer"
+          onClick={() => hasDetail && setExpanded(!expanded)}
+        >
+          {/* 状态图标 */}
+          <div className="mt-0.5 shrink-0">
+            {isRunning && (
+              <div className="w-[30px] h-[30px] rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center relative">
+                <div className="absolute inset-0 rounded-full bg-orange-200/50 dark:bg-orange-800/30 animate-ping" />
+                <Loader2 className="w-4 h-4 text-orange-500 animate-spin" />
+              </div>
+            )}
+            {isCompleted && (
+              <div className="w-[30px] h-[30px] rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center animate-step-done">
+                <CheckCircle2 className="w-4 h-4 text-green-500" />
+              </div>
+            )}
+            {isFailed && (
+              <div className="w-[30px] h-[30px] rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center animate-step-fail">
+                <XCircle className="w-4 h-4 text-red-500" />
+              </div>
+            )}
+            {isPending && (
+              <div className="w-[30px] h-[30px] rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                <Circle className="w-4 h-4 text-gray-300 dark:text-gray-600" />
+              </div>
+            )}
+          </div>
+
+          {/* 内容 */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-gray-400 dark:text-gray-500 shrink-0">{label}</span>
+              {step.tool && (
+                <code className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-mono">
+                  {step.tool}
+                </code>
+              )}
+            </div>
+            <p className={cn(
+              'text-xs mt-0.5 leading-relaxed',
+              isRunning ? 'text-orange-700 dark:text-orange-300 font-medium' :
+              isFailed ? 'text-red-600 dark:text-red-400' :
+              isCompleted ? 'text-gray-600 dark:text-gray-400' :
+              'text-gray-500 dark:text-gray-500'
+            )}>
+              {step.title || (step.content ? step.content.slice(0, 80) : '...')}
+            </p>
+            {duration && (
+              <div className="flex items-center gap-1 mt-1 text-[10px] text-gray-400 dark:text-gray-600">
+                <Clock className="w-3 h-3" />{duration}
+              </div>
+            )}
+          </div>
+
+          {/* 展开/折叠 */}
+          {hasDetail && (
+            <button className="p-0.5 text-gray-300 hover:text-gray-500 shrink-0">
+              {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+            </button>
+          )}
+        </div>
+
+        {/* 展开详情 */}
+        {expanded && hasDetail && (
+          <div className="px-3 pb-2.5 ml-[42px] border-t border-gray-100 dark:border-gray-800 pt-2">
+            {step.error ? (
+              <pre className="text-[11px] text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-950/20 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap">
+                {step.error}
+              </pre>
+            ) : step.tool_result ? (
+              <pre className="text-[11px] text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap max-h-40">
+                {typeof step.tool_result === 'string' ? step.tool_result.slice(0, 500) : JSON.stringify(step.tool_result, null, 2).slice(0, 500)}
+              </pre>
+            ) : step.content ? (
+              <pre className="text-[11px] text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap max-h-40">
+                {step.content.slice(0, 500)}
+              </pre>
+            ) : null}
+          </div>
+        )}
+
+        {/* 产物列表 */}
+        {hasArtifacts && (
+          <div className="px-3 pb-2.5 ml-[42px]">
+            <ArtifactList artifacts={step.artifacts!} compact />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function StepList({ steps }: StepListProps) {
+  if (steps.length === 0) return null
+
+  return (
+    <div className="space-y-2">
+      {steps.map((step, i) => (
+        <StepItem key={step.stepId} step={step} isLast={i === steps.length - 1} />
+      ))}
+    </div>
+  )
+}

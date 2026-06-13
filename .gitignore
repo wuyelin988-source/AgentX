@@ -1,0 +1,13 @@
+﻿_decompile/
+node_modules/
+conversation_history.json
+knowledge_index.json
+openapi.json
+cron_tasks.json
+stdout.log
+stderr.log
+__pycache__/
+*.pyc
+.env
+.ready
+agentx-backend.exe

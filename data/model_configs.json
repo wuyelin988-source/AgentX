@@ -1,0 +1,21 @@
+[
+  {
+    "provider": "deepseek",
+    "model_id": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "api_key": "sk-bde11e73563e48cf9513aa492b01f94c",
+    "base_url": "https://api.deepseek.com/v1",
+    "api": "openai-completions",
+    "enabled": true,
+    "default": true
+  },
+  {
+    "provider": "deepseek",
+    "model_id": "deepseek-v4-flash",
+    "name": "DeepSeek V4 Flash",
+    "api_key": "sk-bde11e73563e48cf9513aa492b01f94c",
+    "base_url": "https://api.deepseek.com/v1",
+    "api": "openai-completions",
+    "enabled": true
+  }
+]
