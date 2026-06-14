@@ -1,0 +1,55 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+httpx>=0.28.0
+pydantic>=2.10.0
+python-multipart>=0.0.18
+pyyaml>=6.0.2
+aiofiles>=24.1.0
+
+# Skill dependencies
+# Document processing
+openpyxl>=3.1.5
+pandas>=2.2.0
+python-docx>=1.1.0
+python-pptx>=1.0.0
+pypdf>=5.0.0
+pdfplumber>=0.11.0
+beautifulsoup4>=4.12.0
+
+# Charts for XLSX/PPTX
+matplotlib>=3.9.0
+
+# Optional PDF rendering
+# pymupdf>=1.24.0
+
+# Optional PDF creation
+# reportlab>=4.2.0
+
+# Browser automation with local Chrome/Edge
+nodriver>=0.39
+websockets>=12.0
+loguru>=0.7.3
+slowapi>=0.1.9
+
+# Desktop automation
+pyautogui>=0.9.54
+pygetwindow>=0.0.9
+pyperclip>=1.9.0
+psutil>=6.1.0
+easyocr>=1.7.2
+edge-tts>=6.1.0
+
+# Image generation/analysis
+openai>=1.60.0
+
+# Search engine
+tavily-python>=0.5.0
+duckduckgo-search>=7.5.0
+
+# Audio recording & STT
+sounddevice>=0.5.1
+soundfile>=0.12.1
+
+# WPS Collab (WOA API)
+# Uses existing httpx
+send2trash>=1.8.0

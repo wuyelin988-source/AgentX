@@ -1,0 +1,5 @@
+﻿{
+  "LOG_LEVEL": "DEBUG",
+  "MAX_CRAFT_ROUNDS": 10,
+  "RELOAD": true
+}

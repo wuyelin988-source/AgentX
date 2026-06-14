@@ -1,0 +1,34 @@
+﻿version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agentx-backend:latest
+    container_name: agentx-backend
+    ports:
+      - "18721:18721"
+    volumes:
+      - agentx-data:/data
+    environment:
+      - AGENT_X_LOG_LEVEL=INFO
+      - MAX_CRAFT_ROUNDS=6
+      - MAX_CRAFT_SECONDS=180
+      - MAX_REPEAT_FAILURES=2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://127.0.0.1:18721/api/health').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  agentx-data:
+    driver: local

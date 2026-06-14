@@ -1,0 +1,5 @@
+﻿{
+  "LOG_LEVEL": "INFO",
+  "MAX_CRAFT_ROUNDS": 6,
+  "RELOAD": false
+}

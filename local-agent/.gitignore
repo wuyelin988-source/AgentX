@@ -1,0 +1,39 @@
+﻿# Node
+node_modules/
+dist/
+dist-electron/
+.vite/
+
+# Python
+*.pyc
+__pycache__/
+*.venv/
+.venv/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.exe
+*.dll
+*.so
+
+# Logs
+*.log
+
+# Auto-generated
+package-lock.json
+pnpm-lock.yaml

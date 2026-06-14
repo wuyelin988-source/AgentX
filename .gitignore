@@ -1,13 +1,45 @@
 ﻿_decompile/
+*.exe
+*.log
+__pycache__/
+*.pyc
+.env
+.ready
+
+# Node
 node_modules/
+
+# Python
+*.venv/
+venv/
+.venv/
+dist/
+build/
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent X generated artifacts
 conversation_history.json
 knowledge_index.json
 openapi.json
 cron_tasks.json
 stdout.log
 stderr.log
-__pycache__/
-*.pyc
-.env
-.ready
-agentx-backend.exe
+
+# License files (should be generated per-install)
+license.key
+license.secret
+AgentX-Electron/Agent X.exe
+AgentX-Electron/resources/app.asar.bak
+local-agent/build/pyinstaller/main/agentx-backend.pkg
+local-agent/backend/build/main/agentx-backend.pkg
