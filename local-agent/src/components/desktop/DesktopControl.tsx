@@ -664,3 +664,6 @@ export function DesktopControl({ open, onClose }: DesktopControlProps) {
     </div>
   )
 }
+
+
+export default DesktopControl

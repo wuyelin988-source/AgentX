@@ -132,3 +132,5 @@ export function CommandPalette({ open, onClose, onOpenToolbox, onOpenDesktopCont
     </div>
   )
 }
+
+export default CommandPalette

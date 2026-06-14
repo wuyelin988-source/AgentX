@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { initApi } from '@/lib/api'
 import { BUILTIN_DEEPSEEK_MODEL, pickDefaultModelId } from '@/lib/models'
 
-const FALLBACK_BACKEND_URL = 'http://127.0.0.1:18722'
+const FALLBACK_BACKEND_URL = 'http://127.0.0.1:18721'
 
 async function getBackendUrlSafe() {
   return await window.electronAPI?.app?.getBackendUrl?.() || FALLBACK_BACKEND_URL

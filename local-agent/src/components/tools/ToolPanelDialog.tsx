@@ -111,3 +111,6 @@ export function ToolPanelDialog({ open, onClose, initialTab }: ToolPanelDialogPr
     </div>
   )
 }
+
+
+export default ToolPanelDialog

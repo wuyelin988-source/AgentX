@@ -108,3 +108,6 @@ export function CronDialog({ open, onClose }: CronDialogProps) {
     </div>
   )
 }
+
+
+export default CronDialog

@@ -1,6 +1,6 @@
-import { resolveApiKey } from './model'
+﻿import { resolveApiKey } from './model'
 
-let backendUrl = "http://localhost:18722"
+let backendUrl = "http://localhost:18721"
 let backendOnline = false
 
 export async function initApi() {
@@ -159,6 +159,21 @@ export interface StreamCallbacks {
   onError: (err: string) => void
 }
 
+const MAX_RETRIES = 2;
+const RETRY_DELAY = 1000;
+
+async function fetchWithRetry(url: string, options: RequestInit, retriesLeft: number): Promise<Response> {
+  try {
+    return await fetch(url, options);
+  } catch (err) {
+    if (retriesLeft > 0) {
+      await new Promise(r => setTimeout(r, RETRY_DELAY));
+      return fetchWithRetry(url, options, retriesLeft - 1);
+    }
+    throw err;
+  }
+}
+
 export async function streamChat(
   conversationId: string,
   message: string,
@@ -176,7 +191,7 @@ export async function streamChat(
   try {
     const apiKey = await resolveApiKey(modelConfig)
 
-    const res = await fetch(`${backendUrl}/api/conversations/${conversationId}/messages`, {
+    const res = await fetchWithRetry(`${backendUrl}/api/conversations/${conversationId}/messages`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -196,11 +211,11 @@ export async function streamChat(
         images,
         history: history.length > 0 ? history : undefined,
       }),
-    })
+    }, MAX_RETRIES)
 
     if (!res.ok) {
       const text = await res.text()
-      throw new Error(`服务器错误 (${res.status}): ${text.slice(0, 200)}`)
+      throw new Error(`服务器错�?(${res.status}): ${text.slice(0, 200)}`)
     }
 
     const reader = res.body?.getReader()
@@ -304,7 +319,7 @@ export async function streamChat(
                 onError(parsed.error)
                 break
               default:
-                // 兼容旧格式: content 字段
+                // 兼容旧格�? content 字段
                 if (parsed.content && !parsed.type) {
                   onText?.(parsed.content)
                 }
@@ -321,9 +336,11 @@ export async function streamChat(
     onDone()
   } catch (err: any) {
     if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
-      onError('无法连接到后端服务，请确认 Python 后端已启动 (localhost:18722)')
+      onError('无法连接到后端服务，请确�?Python 后端已启�?(localhost:18721)')
     } else {
       onError(err.message || String(err))
     }
   }
 }
+
+

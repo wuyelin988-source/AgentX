@@ -115,6 +115,13 @@ CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, create
 CREATE INDEX IF NOT EXISTS idx_task_steps_conv ON task_steps(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_artifacts_step ON artifacts(step_id);
 CREATE INDEX IF NOT EXISTS idx_conversations_updated ON conversations(updated_at);
+
+-- Migration tracking
+CREATE TABLE IF NOT EXISTS _db_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `
 
 // ============================================================
@@ -157,6 +164,39 @@ export async function initDatabase(dbFilePath: string) {
   }
 
   db!.run(SCHEMA_SQL)
+
+  // ===== Database Migration System =====
+  const DB_VERSION = 1;
+  const currentVersion = db!.exec("SELECT COALESCE(MAX(version), 0) FROM _db_migrations");
+  const appliedVersion = currentVersion.length > 0 && currentVersion[0].values.length > 0
+    ? (currentVersion[0].values[0][0] as number)
+    : 0;
+
+  if (appliedVersion < DB_VERSION) {
+    const migrations: Array<{ version: number; name: string; sql: string[] }> = [
+      // v1: Initial schema (applied via SCHEMA_SQL)
+    ];
+
+    for (const m of migrations) {
+      if (m.version > appliedVersion) {
+        try {
+          for (const sql of m.sql) {
+            db!.run(sql);
+          }
+          db!.run(
+            "INSERT INTO _db_migrations (version, name) VALUES (?, ?)",
+            [m.version, m.name]
+          );
+          console.log("[DB] Migration v" + m.version + ": " + m.name + " applied");
+        } catch (err) {
+          console.error("[DB] Migration v" + m.version + " failed:", err);
+          throw err;
+        }
+      }
+    }
+
+    db!.exec("PRAGMA user_version = " + DB_VERSION);
+  }
 
   // Migrate from legacy agent.json if exists and SQLite is fresh
   const legacyJsonPath = dbFilePath.replace(/\.db$/i, '.json').replace(/\.db$/, '.json')

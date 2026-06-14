@@ -23,6 +23,38 @@ def load_dotenv() -> None:
 
 load_dotenv()
 
+
+# ===== Environment-aware configuration =====
+import json as _json
+
+APP_ENV = os.getenv("APP_ENV", "development").lower()
+IS_PRODUCTION = APP_ENV == "production"
+IS_STAGING = APP_ENV == "staging"
+IS_DEVELOPMENT = APP_ENV == "development" or APP_ENV == "dev"
+
+def load_env_config() -> dict:
+    """Load environment-specific config file if it exists"""
+    env_file = BACKEND_DIR / f"config.{APP_ENV}.json"
+    if env_file.exists():
+        try:
+            return _json.loads(env_file.read_text(encoding="utf-8"))
+        except Exception as e:
+            print(f"[Config] Failed to load {env_file}: {e}")
+    return {}
+
+ENV_CONFIG = load_env_config()
+
+# Override specific settings from env config
+if ENV_CONFIG:
+    for key, value in ENV_CONFIG.items():
+        if isinstance(value, (int, float, str, bool)):
+            os.environ.setdefault(key, str(value))
+
+# Log current environment
+print(f"[Config] Environment: {APP_ENV} (production={IS_PRODUCTION})")
+print(f"[Config] Data dir: {AGENT_DIR}")
+
+
 _portable_home = os.getenv("AGENT_X_HOME", "")
 AGENT_DIR = Path(_portable_home) / "data" if _portable_home else Path.home() / ".local-agent"
 WORKSPACE_DIR = AGENT_DIR / "workspace"

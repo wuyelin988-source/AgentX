@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { TitleBar } from '@/components/layout/TitleBar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { ChatArea } from '@/components/chat/ChatArea'
 import { TaskPanel } from '@/components/task-panel/TaskPanel'
-import { SettingsDialog } from '@/components/settings/SettingsDialog'
-import { CommandPalette } from '@/components/shared/CommandPalette'
-import { SkillMarket } from '@/components/shared/SkillMarket'
-import { CronDialog } from '@/components/shared/CronDialog'
-import { ShortcutsCheatsheet } from '@/components/shared/ShortcutsCheatsheet'
-import { DesktopControl } from '@/components/desktop/DesktopControl'
-import { ToolPanelDialog } from '@/components/tools/ToolPanelDialog'
+    const SettingsDialog = React.lazy(() => import('@/components/settings/SettingsDialog'))
+    const CommandPalette = React.lazy(() => import('@/components/shared/CommandPalette'))
+    const SkillMarket = React.lazy(() => import('@/components/shared/SkillMarket'))
+    const CronDialog = React.lazy(() => import('@/components/shared/CronDialog'))
+    const ShortcutsCheatsheet = React.lazy(() => import('@/components/shared/ShortcutsCheatsheet'))
+    const DesktopControl = React.lazy(() => import('@/components/desktop/DesktopControl'))
+    const ToolPanelDialog = React.lazy(() => import('@/components/tools/ToolPanelDialog'))
 import {
   useConversationStore,
   useModelStore,
@@ -116,6 +116,7 @@ export default function App() {
   }, [hasTaskContent, streaming, taskPanelTab])
 
   return (
+    <Suspense fallback={null}>
     <div className="flex flex-col h-screen overflow-hidden bg-white dark:bg-gray-950 text-foreground">
       <TitleBar />
 
@@ -210,5 +211,6 @@ export default function App() {
         </main>
       </div>
     </div>
+    </Suspense>
   )
 }

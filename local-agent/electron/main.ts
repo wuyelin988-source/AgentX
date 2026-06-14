@@ -25,12 +25,12 @@ let backendStartupStatus: {
 } = {
   ok: false,
   running: false,
-  message: '鍚庣灏氭湭鍚姩',
+  message: 'Backend not started yet',
   updatedAt: new Date().toISOString(),
 }
 
 const isDev = !app.isPackaged
-// 便携模式：AGENT_X_HOME 环境变量指向 U 盘目录，数据跟应用走
+// Portable mode: AGENT_X_HOME points to USB drive, data follows app
 const AGENT_DIR = process.env.AGENT_X_HOME
   ? path.resolve(process.env.AGENT_X_HOME, 'data')
   : path.join(app.getPath('home'), '.local-agent')
@@ -42,7 +42,7 @@ app.setPath('userData', ELECTRON_USER_DATA)
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache')
 app.commandLine.appendSwitch('disk-cache-size', '0')
 
-/** Safely write to process stdout 鈥?catches EPIPE when Electron closes the pipe */
+/** Safe stdout write - catches EPIPE when Electron closes pipe */
 function safeLog(target: 'log' | 'error', ...args: any[]) {
   try {
     if (target === 'error') console.error(...args)
@@ -53,12 +53,12 @@ function safeLog(target: 'log' | 'error', ...args: any[]) {
 }
 
 // ---- License validation ----
-// 安全策略：优先从环境变量/配置文件读取secret，不硬编码在源码中
-// 部署时通过环境变量 AGENTX_LICENSE_SECRET 或 ~/.local-agent/license.secret 注入
+// Security: read secret from env/file, never hardcode
+// Deploy via AGENTX_LICENSE_SECRET env or ~/.local-agent/license.secret
 function getLicenseSecret(): string {
-  // 1. 环境变量（最安全，构建时可注入）
+// 1. Environment variable (most secure)
   if (process.env.AGENTX_LICENSE_SECRET) return process.env.AGENTX_LICENSE_SECRET
-  // 2. 配置文件（每台机器可不同）
+// 2. Config file (varies per machine)
   try {
     const secretFile = path.join(AGENT_DIR, 'license.secret')
     if (fs.existsSync(secretFile)) {
@@ -66,9 +66,9 @@ function getLicenseSecret(): string {
       if (secret && secret.length >= 16) return secret
     }
   } catch { /* ignore */ }
-  // 3. 开发环境 fallback（仅开发时使用，生产环境必须配置上述任一项）
+// 3. Dev fallback only
   if (isDev) return 'AgentX2026DevOnly'
-  // 4. 生产环境无配置时返回空字符串（验证将失败，防止使用默认值绕过）
+// 4. Production returns empty (validation fails closed)
   return ''
 }
 
@@ -156,20 +156,20 @@ function getBackendPath(): string {
   if (isDev) {
     return path.join(__dirname, '..', 'backend', 'main.py')
   }
-  // 生产模式：优先用 PyInstaller 打包的独立 exe
+// Production: prefer PyInstaller exe
   const exePath = path.join(process.resourcesPath, 'agentx-backend.exe')
   if (fs.existsSync(exePath)) return exePath
-  // 兜底：Python 源码
+// Fallback: Python source
   return path.join(process.resourcesPath, 'backend', 'main.py')
 }
 
 function getBackendCommand(): { cmd: string; args: string[]; cwd: string } {
   const backendPath = getBackendPath()
   if (backendPath.endsWith('.exe')) {
-    // PyInstaller exe — 直接启动
+// PyInstaller exe direct launch
     return { cmd: backendPath, args: ['--port', String(BACKEND_PORT), '--agent-dir', AGENT_DIR], cwd: path.dirname(backendPath) }
   }
-  // Python 源码 — 用虚拟环境 Python
+// Python source use venv
   const backendDir = path.dirname(backendPath)
   const venvPython = path.join(path.dirname(backendDir), '.venv', 'Scripts', 'python.exe')
   const pythonCmd = (process.platform === 'win32' && fs.existsSync(venvPython))
@@ -259,7 +259,7 @@ function startPythonBackend(): Promise<void> {
           ...backendStartupStatus,
           ok: true,
           running: Boolean(pythonProcess),
-          message: '鍚庣鍚姩涓紝绛夊緟鍋ュ悍妫€鏌ョ‘璁?,
+          message: 'Backend starting, awaiting health check',
           updatedAt: new Date().toISOString(),
         }
         resolve()
@@ -277,7 +277,7 @@ function startPythonBackend(): Promise<void> {
           ...backendStartupStatus,
           ok: true,
           running: true,
-          message: 'Python 鍚庣宸插惎鍔?,
+          message: 'Python backend ready',
           updatedAt: new Date().toISOString(),
         }
         clearTimeout(timeout)
@@ -301,7 +301,7 @@ function startPythonBackend(): Promise<void> {
         ...backendStartupStatus,
         ok: false,
         running: false,
-        message: `Python 鍚庣鍚姩澶辫触锛?{err.message}`,
+        message: `Python backend startup failed: ${err.message}`,
         lastError: err.message,
         updatedAt: new Date().toISOString(),
       }
@@ -314,11 +314,11 @@ function startPythonBackend(): Promise<void> {
         ...backendStartupStatus,
         ok: false,
         running: false,
-        message: `Python 鍚庣宸查€€鍑猴紝閫€鍑虹爜 ${code}`,
+        message: `Python backend exited with code ${code}`,
         lastError: code === 0 ? undefined : `exit code ${code}`,
         updatedAt: new Date().toISOString(),
       }
-      // 寮傚父閫€鍑鸿嚜鍔ㄩ噸鍚紙鏈€澶?3 娆★級
+// Auto restart on crash (max 3)
       if (code !== 0) {
         let retries = 0
         const attemptRestart = async () => {
@@ -357,7 +357,7 @@ async function openWpsLoginWindow() {
   const loginWindow = new BrowserWindow({
     width: 1080,
     height: 760,
-    title: '鐧诲綍 WPS / 閲戝北鏂囨。',
+    title: 'Login WPS / Kingsoft Docs',
     parent: mainWindow || undefined,
     modal: false,
     show: true,
@@ -375,7 +375,7 @@ async function openWpsLoginWindow() {
     loginWindow.on('closed', async () => {
       try {
         const cookies = (await loginSession.cookies.get({})).filter((cookie) =>
-          /(^|\.)((kdocs|wps|wpscdn|docer)\.(cn|com)|wpsmail\.net)$/i.test(cookie.domain.replace(/^\./, '')) ||
+          /(^|\.)((kdocs|wps|wpscdn|docer)\.(cn|com)|wpsmail\.net)$/i.test((cookie.domain || '').replace(/^\./, '')) ||
           /wps|kdocs|csrf|token|sid|uuid/i.test(cookie.name)
         )
         const sidCookie = cookies.find((cookie) =>
@@ -387,7 +387,7 @@ async function openWpsLoginWindow() {
         if (!sidCookie?.value) {
           resolve({
             ok: false,
-            message: '娌℃湁浠庣櫥褰曠獥鍙ｈ鍙栧埌 wps_sid銆傝鍦ㄥ脊鍑虹殑閲戝北鏂囨。椤甸潰瀹屾垚鐧诲綍鍚庡啀鍏抽棴绐楀彛銆?,
+            message: 'No wps_sid found in login window. Complete login first.',
           })
           return
         }
@@ -423,7 +423,7 @@ async function openWpsLoginWindow() {
         await restartPythonBackend()
         resolve({
           ok: true,
-          message: `宸插悓姝?${cookiePayload.length} 涓?WPS/KDocs cookie 骞堕噸鍚悗绔€俙,
+          message: `Synced ${cookiePayload.length} WPS/KDocs cookies, backend restarted.`,
           sidLength: sidCookie.value.length,
           cookieCount: cookiePayload.length,
           syncedAt,
@@ -544,8 +544,8 @@ function registerWindowHandlers() {
   ipcMain.handle('app:setWorkDir', (_e, workDir: string) => setConfiguredWorkDir(workDir))
   ipcMain.handle('app:getDrives', () => getAvailableDrives())
   ipcMain.handle('app:selectWorkDir', async () => {
-    const result = await dialog.showOpenDialog(mainWindow || undefined, {
-      title: '閫夋嫨浠诲姟浜у嚭瀛樺偍浣嶇疆',
+    const result = await dialog.showOpenDialog(mainWindow!, {
+      title: 'Select task output directory',
       defaultPath: getConfiguredWorkDir(),
       properties: ['openDirectory', 'createDirectory'],
     })
@@ -620,7 +620,7 @@ function setupAutoUpdater() {
     console.error('[Updater] Error:', err.message)
   })
 
-  // 姣忓皬鏃舵鏌ヤ竴娆℃洿鏂?
+// Check for updates hourly
   setInterval(() => {
     if (!isDev) autoUpdater.checkForUpdates().catch(() => {})
   }, 3600 * 1000)
@@ -629,7 +629,7 @@ function setupAutoUpdater() {
   ipcMain.handle('updater:install', () => autoUpdater.quitAndInstall())
 }
 
-// Global error handler 鈥?prevent EPIPE dialogs from crashing Electron
+// Global error handler - prevent EPIPE from crashing Electron
 process.on('uncaughtException', (err) => {
   if ((err as any)?.code === 'EPIPE') return
   console.error('[Uncaught]', err)

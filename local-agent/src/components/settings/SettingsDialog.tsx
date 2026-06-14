@@ -73,3 +73,6 @@ export function SettingsDialog({ open, onClose }: Props) {
     </div>
   )
 }
+
+
+export default SettingsDialog

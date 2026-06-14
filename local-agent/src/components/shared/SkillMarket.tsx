@@ -408,3 +408,5 @@ function SkillCard({ name, description, source, installed, onDelete, onUse, onCl
     </div>
   )
 }
+
+export default SkillMarket

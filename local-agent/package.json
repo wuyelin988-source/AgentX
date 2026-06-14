@@ -22,7 +22,10 @@
     "preview": "vite preview",
     "electron:dev": "vite",
     "postinstall": "electron-builder install-app-deps",
-    "typecheck:strict": "tsc --noEmit -p tsconfig.strict.json"
+    "typecheck:strict": "tsc --noEmit -p tsconfig.strict.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",
@@ -52,6 +55,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
@@ -62,31 +68,85 @@
     "autoprefixer": "^10.4.20",
     "electron": "^42.3.0",
     "electron-builder": "^26.8.1",
+    "jsdom": "^29.1.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vite-plugin-electron": "^0.29.1",
-    "vite-plugin-electron-renderer": "^0.14.7"
+    "vite-plugin-electron-renderer": "^0.14.7",
+    "vitest": "^4.1.8"
   },
   "build": {
-    "appId": "com.local-agent.app",
+    "appId": "com.agentx.desktop",
     "productName": "Agent X",
+    "copyright": "Copyright © 2026 Agent X Team",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "backend/**/*",
       "package.json"
     ],
     "extraMetadata": {
       "main": "dist-electron/main.js"
     },
     "win": {
-      "target": "nsis",
-      "icon": "build/icon.png"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "AgentX-Setup-${version}-${arch}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Agent X",
+      "uninstallDisplayName": "Agent X",
+      "installerIcon": "build/icon.png",
+      "uninstallerIcon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "AgentX-Portable-${version}-${arch}.${ext}",
+      "requestExecutionLevel": "user"
+    },
+    "extraResources": [
+      {
+        "from": "backend/",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/.venv/**",
+          "!**/*.pyc"
+        ]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/sql.js/**",
+      "node_modules/better-sqlite3/**"
+    ],
+    "publish": {
+      "provider": "generic",
+      "url": "https://releases.agentx.app",
+      "channel": "latest"
     }
   }
 }

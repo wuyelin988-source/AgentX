@@ -1,5 +1,6 @@
+import React, { Suspense } from 'react'
 import { useState, useCallback } from 'react'
-import { Markdown } from '@/components/shared/Markdown'
+const Markdown = React.lazy(() => import('@/components/shared/Markdown'))
 import { MessageFeedback } from './MessageFeedback'
 import { FileShareCard, parseFileCards } from './FileShareCard'
 import { useContextMenu } from '@/components/shared/ContextMenu'
@@ -119,7 +120,9 @@ export function MessageBubble({ message, streaming, onRegenerate }: MessageBubbl
                   </button>
                 )}
                 <div className="lx-prose">
-                  <Markdown content={contentText} streaming={streaming} />
+                  <Suspense fallback={<div className="animate-pulse h-4 w-48 bg-gray-200 dark:bg-gray-700 rounded" />}>
+              <Markdown content={contentText} streaming={streaming} />
+              </Suspense>
                 </div>
                 </>
               ) : streaming ? (

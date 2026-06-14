@@ -1,4 +1,4 @@
-"""
+﻿"""
 pytest conftest.py - 后端测试全局配置
 - 确保 backend 包可导入
 - 清除灵犀 PYTHONHOME/PYTHONPATH 污染
@@ -24,3 +24,8 @@ def event_loop():
     loop = asyncio.new_event_loop()
     yield loop
     loop.close()
+
+
+# Force asyncio_mode for all tests
+pytest.register_assert_rewrite('services.pip_service')
+

@@ -1,16 +1,16 @@
 /**
  * Agent X 全局配置
- * 所有可配置项集中管理，避免硬编码散落各处
+ * 所有可配置项集中管理，避免硬编码散落各�?
  */
 
 export const CONFIG = {
   /** 后端 API 地址 */
-  API_BASE: import.meta.env.VITE_API_BASE || 'http://127.0.0.1:18722',
+  API_BASE: import.meta.env.VITE_API_BASE || 'http://127.0.0.1:18721',
 
   /** Ollama 默认地址 */
   OLLAMA_BASE: 'http://localhost:11434',
 
-  /** 内置模型提供商模板 */
+  /** 内置模型提供商模�?*/
   MODEL_PROVIDERS: [
     { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1' },
     { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1' },
@@ -28,7 +28,7 @@ export const CONFIG = {
     DATA_DIR: '.local-agent',
   },
 
-  /** 快捷键 */
+  /** 快捷�?*/
   SHORTCUTS: {
     NEW_CHAT: 'Ctrl+N',
     COMMAND_PALETTE: 'Ctrl+Shift+K',

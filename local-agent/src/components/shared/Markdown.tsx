@@ -154,3 +154,5 @@ export function Markdown({ content, streaming }: MarkdownProps) {
     </div>
   )
 }
+
+export default Markdown

@@ -141,3 +141,6 @@ export function ShortcutsCheatsheet({ open, onClose }: ShortcutsCheatsheetProps)
     </div>
   )
 }
+
+
+export default ShortcutsCheatsheet

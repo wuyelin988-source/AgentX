@@ -39,6 +39,12 @@ from routes.skills import router as skills_router
 from services.skill_loader import skill_loader
 from services.cron_scheduler import cron_scheduler
 from services.mcp_adapter import mcp_adapter, MCPServer
+from services.error_handler import ErrorLoggingMiddleware, RequestLoggingMiddleware
+# Rate limiting
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
 
 
 @asynccontextmanager
@@ -125,7 +131,37 @@ app.include_router(export_router)
 app.include_router(skills_router)
 
 
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    from logger import logger
+    import traceback
+    logger.error(f"Unhandled: {request.method} {request.url.path}: {exc}")
+    logger.error(traceback.format_exc())
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        status_code=500,
+        content={"ok": False, "error": "Internal server error", "detail": str(exc)},
+    )
+
+@app.middleware("http")
+async def catch_exceptions_middleware(request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:
+        from logger import logger
+        import traceback
+        logger.error(f"Middleware caught: {request.method} {request.url.path}: {exc}")
+        logger.error(traceback.format_exc())
+        from fastapi.responses import JSONResponse
+        return JSONResponse(
+            status_code=500,
+            content={"ok": False, "error": "Internal server error"},
+        )
+
 @app.get("/api/health")
+@limiter.limit("30/minute")
 async def health():
     return {
         "ok": True,
@@ -137,6 +173,7 @@ async def health():
 
 
 @app.get("/api/diagnostics")
+@limiter.limit("10/minute")
 async def diagnostics():
     from services.memory_service import get_memory_service
     from services.browser_runtime import status as browser_status
